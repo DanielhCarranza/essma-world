@@ -6,6 +6,7 @@ import {
   cameos,
   CharacterId,
   getWearable,
+  inStudio,
   ranchDecor,
   wearables,
 } from "./lib/game-catalog";
@@ -132,35 +133,30 @@ export default function Home() {
     const policy = {
       allowedUnlockIds: new Set<string>(GARDEN_REWARD_IDS),
     };
-    const applyRes = await applyMiniGameResult(
-      miniGamePlayer,
-      result,
-      policy,
-      {
-        save: async (nextPlayer) => {
-          updateProfile((current) => {
-            const newItemIds = nextPlayer.unlockedIds.filter((id) =>
-              getWearable(id),
-            );
-            const newDecorIds = nextPlayer.unlockedIds.filter((id) =>
-              ranchDecor.some((d) => d.id === id),
-            );
-            return {
-              ...current,
-              unlocks: {
-                ...current.unlocks,
-                itemIds: Array.from(
-                  new Set([...current.unlocks.itemIds, ...newItemIds]),
-                ),
-                decorIds: Array.from(
-                  new Set([...current.unlocks.decorIds, ...newDecorIds]),
-                ),
-              },
-            };
-          });
-        },
+    const applyRes = await applyMiniGameResult(miniGamePlayer, result, policy, {
+      save: async (nextPlayer) => {
+        updateProfile((current) => {
+          const newItemIds = nextPlayer.unlockedIds.filter((id) =>
+            getWearable(id),
+          );
+          const newDecorIds = nextPlayer.unlockedIds.filter((id) =>
+            ranchDecor.some((d) => d.id === id),
+          );
+          return {
+            ...current,
+            unlocks: {
+              ...current.unlocks,
+              itemIds: Array.from(
+                new Set([...current.unlocks.itemIds, ...newItemIds]),
+              ),
+              decorIds: Array.from(
+                new Set([...current.unlocks.decorIds, ...newDecorIds]),
+              ),
+            },
+          };
+        });
       },
-    );
+    });
 
     if (applyRes.status === "saved" && applyRes.awardedIds.length > 0) {
       setNotice("¡Nuevo regalo desbloqueado en tu colección!");
@@ -179,35 +175,30 @@ export default function Home() {
     const policy = {
       allowedUnlockIds: new Set<string>(CARE_REWARD_IDS),
     };
-    const applyRes = await applyMiniGameResult(
-      miniGamePlayer,
-      result,
-      policy,
-      {
-        save: async (nextPlayer) => {
-          updateProfile((current) => {
-            const newItemIds = nextPlayer.unlockedIds.filter((id) =>
-              getWearable(id),
-            );
-            const newDecorIds = nextPlayer.unlockedIds.filter((id) =>
-              ranchDecor.some((d) => d.id === id),
-            );
-            return {
-              ...current,
-              unlocks: {
-                ...current.unlocks,
-                itemIds: Array.from(
-                  new Set([...current.unlocks.itemIds, ...newItemIds]),
-                ),
-                decorIds: Array.from(
-                  new Set([...current.unlocks.decorIds, ...newDecorIds]),
-                ),
-              },
-            };
-          });
-        },
+    const applyRes = await applyMiniGameResult(miniGamePlayer, result, policy, {
+      save: async (nextPlayer) => {
+        updateProfile((current) => {
+          const newItemIds = nextPlayer.unlockedIds.filter((id) =>
+            getWearable(id),
+          );
+          const newDecorIds = nextPlayer.unlockedIds.filter((id) =>
+            ranchDecor.some((d) => d.id === id),
+          );
+          return {
+            ...current,
+            unlocks: {
+              ...current.unlocks,
+              itemIds: Array.from(
+                new Set([...current.unlocks.itemIds, ...newItemIds]),
+              ),
+              decorIds: Array.from(
+                new Set([...current.unlocks.decorIds, ...newDecorIds]),
+              ),
+            },
+          };
+        });
       },
-    );
+    });
 
     if (applyRes.status === "saved" && applyRes.awardedIds.length > 0) {
       setNotice("¡Nuevo adorno!");
@@ -466,22 +457,23 @@ export default function Home() {
     setNotice("Quedó bonito");
     play("confirm");
   }
-  function equip(itemId: string) {
-    const item = getWearable(itemId);
-    if (!item) return;
-    const currentEquipped = profile.appearance[selected][item.slot];
-    const nextItemId = currentEquipped === itemId ? "" : itemId;
-
-    if (nextItemId && !canEquip(profile, selected, item.slot, nextItemId)) return;
-
+  function changeLook(look: PlayerProfile["appearance"][CharacterId]) {
+    if (
+      Object.values(look).some((id) => {
+        if (!id) return false;
+        const item = getWearable(id);
+        return (
+          !item ||
+          look[item.slot] !== id ||
+          !canEquip(profile, selected, item.slot, id)
+        );
+      })
+    )
+      return;
     updateProfile((current) => ({
       ...current,
-      appearance: {
-        ...current.appearance,
-        [selected]: { ...current.appearance[selected], [item.slot]: nextItemId },
-      },
+      appearance: { ...current.appearance, [selected]: look },
     }));
-    setNotice(nextItemId ? "¡Qué bonito!" : "Ropita quitada");
     play("confirm");
   }
   function toggleSetting(key: keyof PlayerProfile["settings"]) {
@@ -549,17 +541,35 @@ export default function Home() {
     setHoldProgress(0);
   }
 
+  const clothing = wearables.filter(inStudio);
+  const clothingCount = clothing.filter(item => profile.unlocks.itemIds.includes(item.id)).length;
   return (
     <main
       className={`game-shell ${profile.settings.reducedMotion ? "reduce-motion" : ""}`}
     >
       {screen === "map" ? (
         <WorldMap
+          onDress={() => openDress("essma")}
           initialWelcome={showFirstPlayGuide}
           onEnterRanch={openRanch}
           onEnterDestination={openDestination}
           onOpenSettings={() => openDialog("settings")}
         />
+      ) : screen === "dress" ? (
+        hydrated ? (
+          <DressUpPanel
+            key={selected}
+            characterId={selected}
+            appearance={profile.appearance}
+            unlockedItemIds={profile.unlocks.itemIds}
+            onChange={changeLook}
+            onBack={() => setScreen("map")}
+            onDone={openRanch}
+            onChooseCharacter={openDress}
+          />
+        ) : (
+          <p role="status">Preparando la ropita…</p>
+        )
       ) : screen === "destination" && activeDestinationId ? (
         <DestinationShell
           key={`${activeDestinationId}-${destinationVisit}`}
@@ -601,9 +611,7 @@ export default function Home() {
               </button>
             </div>
           </header>
-          <section
-            className={`play-area ${screen === "dress" ? "is-dressing" : ""}`}
-          >
+          <section className="play-area">
             {screen === "ranch" && (
               <div className="ranch-stage">
                 <RanchScene
@@ -637,7 +645,8 @@ export default function Home() {
                     <div className="ranch-scenario-bar flex justify-center w-full my-2">
                       <RanchScenarioSelector
                         activeScenarioId={
-                          profile.ranchLayout.activeScenarioId ?? "patio-central"
+                          profile.ranchLayout.activeScenarioId ??
+                          "patio-central"
                         }
                         onSelectScenario={(scenarioId) => {
                           updateProfile((current) => {
@@ -720,29 +729,15 @@ export default function Home() {
                 )}
               </div>
             )}
-            {screen === "dress" && (
-              <section className="dress-room" aria-label="Vestir">
-                <DressUpPanel
-                  key={selected}
-                  characterId={selected}
-                  appearance={profile.appearance}
-                  unlockedItemIds={profile.unlocks.itemIds}
-                  onEquip={equip}
-                  onBack={() => setScreen("ranch")}
-                  onDone={() => {
-                    setScreen("ranch");
-                    setNotice("¡Qué bonito!");
-                    play("confirm");
-                  }}
-                  onChooseCharacter={openDress}
-                />
-              </section>
-            )}
           </section>
         </>
       )}
       {notice && (
-        <aside className="message-card" aria-live="polite" onClick={() => setNotice("")}>
+        <aside
+          className="message-card"
+          aria-live="polite"
+          onClick={() => setNotice("")}
+        >
           <span>✦</span>
           <p>{notice}</p>
           <button
@@ -856,7 +851,7 @@ export default function Home() {
                   <span aria-hidden="true">🎒</span>
                   <b>Mis cosas</b>
                   <small>
-                    {profile.unlocks.itemIds.length +
+                    {clothingCount +
                       profile.unlocks.decorIds.length}
                   </small>
                 </button>
@@ -947,12 +942,12 @@ export default function Home() {
                   </button>
                 </div>
                 <p>
-                  {profile.unlocks.itemIds.length} prendas y{" "}
+                  {clothingCount} prendas y{" "}
                   {profile.unlocks.decorIds.length} decoraciones.
                 </p>
                 <ul className="collection-list">
                   {[
-                    ...wearables.filter(
+                    ...clothing.filter(
                       (item) => item.unlock.type !== "pending-art",
                     ),
                     ...ranchDecor,

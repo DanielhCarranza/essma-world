@@ -48,3 +48,13 @@ With caregiver permission, observe whether a child can: find “Vestir,” choos
 ## Release criteria
 
 The Playable Core may ship only when all functional save scenarios pass, no safety blocker is open, the first session works with sound off and reduced motion, and child observation finds no critical navigation confusion.
+
+### Tablet studio regression
+
+Use WebKit with touch at 1024 × 720 and 768 × 1000. Start at the map
+and tap Vestir. Tap a dress, undo it, drag a different dress to Essma,
+then reload and reenter. The last dress should remain selected.
+On each friend start ¡A combinar!, follow all three pictures, check the
+winning state, then switch to free play. Test Sorpresa, Fiesta, Bailar,
+Pasear and returning to the ranch. Check reduced motion and muted sound.
+Repeat on a physical iPad with Safari bars expanded and after rotation.

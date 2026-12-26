@@ -10,7 +10,6 @@ import {
   ranchPlacementZones,
   RanchPlacementZoneId,
   ranchScenarios,
-  wearables,
 } from "./lib/game-catalog";
 import type { Appearance, RanchLayout } from "./lib/player-profile";
 import { resolveAppearance } from "./lib/appearance";
@@ -128,7 +127,10 @@ export default function RanchScene({
           preload() {
             this.load.image("rancho", "/assets/rancho-de-essma-v1.png");
             ranchScenarios.forEach((scenario) =>
-              this.load.image(`scenario:${scenario.id}`, scenario.asset.runtimePath),
+              this.load.image(
+                `scenario:${scenario.id}`,
+                scenario.asset.runtimePath,
+              ),
             );
             characters.forEach((character) =>
               this.load.image(
@@ -136,13 +138,11 @@ export default function RanchScene({
                 character.asset.runtimePath,
               ),
             );
-            wearables.forEach((item) =>
-              this.load.image(`wearable:${item.id}`, item.asset.runtimePath),
-            );
-            this.load.image(
-              "wearable:wearable.essma.hands-overlay",
-              "/assets/characters/v1/essma-hands.png",
-            );
+            for (const { id } of characters) {
+              for (const item of resolveAppearance(appearance, id).layers) {
+                this.load.image("wearable:" + item.id, item.asset.runtimePath);
+              }
+            }
             cameos.forEach((cameo) =>
               this.load.image(`cameo:${cameo.id}`, cameo.asset.runtimePath),
             );
@@ -152,9 +152,54 @@ export default function RanchScene({
           }
 
           create() {
+            this.events.once("shutdown", this.shutdown, this);
+            // Apply the same CSS hue rotation as the studio once at load time.
+            for (const { id } of characters) {
+              for (const item of resolveAppearance(appearance, id).layers) {
+                if (!item.hue) continue;
+                const key = "wearable:" + item.id;
+                if (!this.textures.exists(key)) continue;
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 640;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) continue;
+                ctx.drawImage(
+                  this.textures.get(key).getSourceImage() as HTMLImageElement,
+                  0,
+                  0,
+                  640,
+                  640,
+                );
+                const pixels = ctx.getImageData(0, 0, 640, 640),
+                  data = pixels.data;
+                const angle = (item.hue * Math.PI) / 180,
+                  c = Math.cos(angle),
+                  s = Math.sin(angle);
+                for (let i = 0; i < data.length; i += 4) {
+                  if (!data[i + 3]) continue;
+                  const r = data[i],
+                    g = data[i + 1],
+                    b = data[i + 2],
+                    y = 0.213 * r + 0.715 * g + 0.072 * b;
+                  data[i] = y + c * (r - y) + s * (b - y);
+                  data[i + 1] =
+                    y + c * (g - y) + s * (0.143 * r + 0.14 * g - 0.283 * b);
+                  data[i + 2] = y + c * (b - y) + s * (y - r);
+                }
+                ctx.putImageData(pixels, 0, 0);
+                this.textures.remove(key);
+                this.textures.addCanvas(key, canvas);
+              }
+            }
             const initialScenarioKey = `scenario:${layout.activeScenarioId ?? "patio-central"}`;
             this.backdrop = this.add
-              .image(0, 0, this.textures.exists(initialScenarioKey) ? initialScenarioKey : "rancho")
+              .image(
+                0,
+                0,
+                this.textures.exists(initialScenarioKey)
+                  ? initialScenarioKey
+                  : "rancho",
+              )
               .setOrigin(0.5)
               .setDepth(0);
             this.shade = this.add
@@ -282,7 +327,7 @@ export default function RanchScene({
               });
             });
 
-            this.events.on("ranch:update", this.updateSnapshot, this);
+            this.game.events.on("ranch:update", this.updateSnapshot, this);
             this.scale.on("resize", this.layoutScene, this);
             this.layoutScene();
             this.updateSnapshot({
@@ -311,7 +356,13 @@ export default function RanchScene({
               const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
               const dist = 18 + Math.random() * 28;
               const star = this.add
-                .circle(x, y, 3 + Math.random() * 3, colors[i % colors.length], 0.92)
+                .circle(
+                  x,
+                  y,
+                  3 + Math.random() * 3,
+                  colors[i % colors.length],
+                  0.92,
+                )
                 .setDepth(950);
               this.celebrateParticles.push(star);
               this.tweens.add({
@@ -502,7 +553,8 @@ export default function RanchScene({
               this.backdrop.setTexture(scenarioKey);
             }
             const scenarioDef = ranchScenarios.find(
-              (s) => s.id === (snapshot.layout.activeScenarioId ?? "patio-central"),
+              (s) =>
+                s.id === (snapshot.layout.activeScenarioId ?? "patio-central"),
             );
             if (scenarioDef && this.title) {
               this.title.setText(scenarioDef.locale["es-MX"].name);
@@ -534,12 +586,9 @@ export default function RanchScene({
                 else frame.add(layer);
                 layers.push(layer);
               });
-              if (
-                !(
-                  this.celebrating &&
-                  characterId === this.celebratingCharacter
-                )
-              ) {
+              if (!(
+                this.celebrating && characterId === this.celebratingCharacter
+              )) {
                 frame.setScale(
                   characterId === snapshot.selectedCharacter ? 1.08 : 1,
                 );
@@ -572,7 +621,7 @@ export default function RanchScene({
 
           shutdown() {
             this.stopCelebrate();
-            this.events.off("ranch:update", this.updateSnapshot, this);
+            this.game.events.off("ranch:update", this.updateSnapshot, this);
             this.scale.off("resize", this.layoutScene, this);
           }
         }

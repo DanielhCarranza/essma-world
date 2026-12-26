@@ -6,7 +6,8 @@ import { destinations, type DestinationId } from "./lib/destinations";
 import styles from "./world-map.module.css";
 
 export type WorldMapProps = {
-  /** Opens the only playable destination in this MVP. */
+  /** Open the dressing studio directly from the map. */
+  onDress: () => void;
   onEnterRanch: () => void;
   onEnterDestination: (id: DestinationId) => void;
   /** Opens the app's existing grown-up settings entry point. */
@@ -80,6 +81,7 @@ function SettingsMark() {
  * semantic buttons keep every landmark available to keyboard and touch users.
  */
 export default function WorldMap({
+  onDress,
   onEnterRanch,
   onEnterDestination,
   onOpenSettings,
@@ -111,6 +113,13 @@ export default function WorldMap({
         <div className={styles.logo} aria-label="Essma World">
           Essma World
         </div>
+        <button className={styles.dress} onClick={onDress}>
+          <img
+            alt=""
+            src="/assets/wearables/v1/thumbnails/essma.vestido-girasol.png"
+          />{" "}
+          Vestir
+        </button>
         <button
           className={styles.settings}
           type="button"

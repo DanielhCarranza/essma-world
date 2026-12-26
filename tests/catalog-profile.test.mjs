@@ -55,10 +55,10 @@ test("catalog contains four anchored bases and compatible wearables", () => {
       ]),
     ),
     {
-      essma: 21,
-      juancito: 16,
-      tori: 15,
-      anita: 15,
+      essma: 31,
+      juancito: 18,
+      tori: 18,
+      anita: 17,
     },
   );
   assert.deepEqual(
@@ -517,4 +517,25 @@ test("ranch scenarios catalog definitions and scenario layout switching work pro
   assert.equal(centralReturned.activeScenarioId, "patio-central");
   assert.equal(centralReturned.placements.length, 1);
   assert.equal(centralReturned.placements[0].decorId, "decor.rancho.mesa-picnic");
+});
+
+test("the studio has matching choices, safe legacy art and persistent dyes", () => {
+ const profile=createStarterProfile(NOW);
+ for(const id of CHARACTER_IDS){
+  const available=wearables.filter(i=>i.target===id&&catalog.inStudio(i)&&starterWearableIds.includes(i.id));
+  for(const slot of new Set(available.map(i=>i.slot))){
+   if(slot!=="accessory")assert.ok(available.filter(i=>i.slot===slot).length>=2,id+" "+slot);
+  }
+  for(const item of available.filter(i=>i.hue)){
+   profile.appearance[id][item.slot]=item.id;
+   const saved=validateAndMigrateProfile(profile,NOW);
+   assert.ok(saved.ok);
+   assert.ok(resolveAppearance(saved.profile.appearance,id).layers.some(i=>i.id===item.id&&i.hue===item.hue));
+  }
+ }
+ profile.appearance.essma.outfit="";
+ profile.appearance.essma.accessory="wearable.essma.canastita-flores";
+ const layers=resolveAppearance(profile.appearance,"essma").layers;
+ assert.ok(layers.every(catalog.inStudio));
+ assert.ok(layers.some(i=>i.slot==="outfit"));
 });

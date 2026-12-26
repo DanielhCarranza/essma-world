@@ -55,6 +55,7 @@ export type CharacterDefinition = {
 };
 
 export type WearableDefinition = {
+  hue?: number;
   id: string;
   version: number;
   kind: "wearable";
@@ -327,7 +328,7 @@ function wearable(
   };
 }
 
-export const wearables: readonly WearableDefinition[] = [
+const originals: readonly WearableDefinition[] = [
   wearable(
     "wearable.essma.trenza-cobre",
     "essma",
@@ -998,6 +999,81 @@ export const wearables: readonly WearableDefinition[] = [
     { type: "reward", activityId: "cuida-el-jardin" },
   ),
 ] as const;
+
+// Reuse the fitted embroidery, seams and transparency with a new dye.
+const dyes = [
+  ["essma.vestido-girasol", "rosa", "Vestido de rosa", -65],
+  ["essma.vestido-girasol", "menta", "Vestido de menta", 110],
+  ["essma.vestido-girasol", "lila", "Vestido lila", 235],
+  ["essma.conjunto-florido", "frambuesa", "Conjunto de fiesta", 125],
+  ["essma.botitas-camino", "violeta", "Botitas violetas", 245],
+  ["essma.botitas-camino", "rosa", "Botitas de rosa", -50],
+  ["essma.botitas-camino", "mar", "Botitas del mar", 165],
+  ["essma.botitas-camino", "verde", "Botitas verdes", 96],
+  ["essma.bolsita-tejida", "mora", "Bolsa de mora", 245],
+  ["essma.sombrero-viajero", "rosa", "Sombrero de rosa", -65],
+  ["anita.corona-flores", "azul", "Corona azul", 185],
+  ["anita.panuelo-rosa", "cielo", "Pañuelo de cielo", -115],
+  ["juancito.chaleco-bolsitas", "verde", "Chaleco verde", 100],
+  ["juancito.panuelo-verde", "azul", "Pañuelo del mar", 108],
+  ["tori.chaleco-camino", "verde", "Chaleco de bosque", 105],
+  ["tori.gorrito-hojita", "rosa", "Gorrito de rosa", -105],
+  ["tori.panuelo-azul", "uva", "Pañuelo de uva", 68],
+] as const;
+export const wearables: readonly WearableDefinition[] = [
+  ...originals.map((item) => {
+    // Earlier fitted versions avoid opaque placeholder squares.
+    if (
+      [
+        "wearable.essma.botitas-cobalto",
+        "wearable.essma.monno-azul",
+      ].includes(item.id)
+    ) {
+      return {
+        ...item,
+        version: 2,
+        asset: {
+          ...item.asset,
+          runtimePath: item.asset.runtimePath.replace("/v5/", "/v2/"),
+          thumbnailPath: item.asset.thumbnailPath.replace("/v5/", "/v2/"),
+        },
+      };
+    }
+    return item;
+  }),
+  ...dyes.map(([slug, color, name, hue]) => {
+    const source = originals.find((item) => item.id === "wearable." + slug)!;
+    return {
+      ...source,
+      id: source.id + "-" + color,
+      hue,
+      locale: { "es-MX": { name, description: name } },
+      asset: {
+        ...source.asset,
+        alt: name,
+        provenance: {
+          ...source.asset.provenance,
+          prompt: source.id + " hue rotation " + hue,
+        },
+        qa: {
+          ...source.asset.qa,
+          status: "planned" as const,
+          score: null,
+          productApproved: false,
+        },
+      },
+    };
+  }),
+];
+// Keep legacy IDs readable in backups. Offer only fitted pieces in the studio.
+export function inStudio(item: WearableDefinition) {
+  return (
+    (item.version !== 5 && !item.id.endsWith("trenza-cobre")) ||
+    /\.(gorrito-noche|corona-cactus|casquito-explorador|sombrerito-palma|sombrero-pluma|diadema-estrellita|gorrito-tejido|viserita-sol|collar-flores|panuelo-amarillo|sombrero-vaquero|panuelo-verde)$/.test(
+      item.id,
+    )
+  );
+}
 
 export const worldRegions: readonly WorldRegionDefinition[] = [
   {

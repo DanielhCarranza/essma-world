@@ -63,3 +63,14 @@ Future unlock rules are transparent: a player sees what activity opens an item a
 | Colección | Browse unlocked looks; future phases. |
 | Ajustes | Audio, reduced motion, and language display confirmation. |
 | Parent backup | Export/import saved progress after an adult gate. |
+
+### Dressing studio on tablets
+
+Vestir on the map opens Essma directly. Tap or drag any tile onto the stage.
+Sorpresa changes the current friend's look. Undo keeps 20 changes per visit.
+¡A combinar! gives picture clues from the unlocked wardrobe. Tap a clue for
+its drawer. Correct matches advance the drawer. There is no timer or penalty.
+Fiesta brings all four friends together. Pasear cycles through five scenes
+without changing ranch decor. Looks autosave on this browser, scenes and
+challenges are temporary. Clothing dyes reuse the original transparent layer
+with a hue rotation. Unfitted legacy IDs remain readable in backups.

@@ -140,3 +140,29 @@ test("care activity reward policy unlocks allowlisted catalog items", async () =
   assert.deepEqual(outcome.awardedIds, ["decor.rancho.maceta-corazon"]);
   assert.equal(saves.length, 1);
 });
+
+import { beside, bound, discover, stops, type Trail } from "../app/lib/ranch-walk.ts";
+import { ranchScenarios } from "../app/lib/game-catalog.ts";
+
+test("walking stays on the ground and stops beside each toy", () => {
+  assert.deepEqual(bound({ x: -10, y: -8 }), { x: 10, y: 58 });
+  assert.deepEqual(bound({ x: 150, y: 200 }), { x: 90, y: 94 });
+  for (const stop of stops) {
+    assert.ok(Math.abs(beside(stop).x - stop.x) >= 14);
+    assert.deepEqual(bound(beside(stop)), beside(stop));
+  }
+});
+
+test("exploration keeps unique discoveries in each ranch scene", () => {
+  let trail: Trail = {};
+  for (const place of ranchScenarios) {
+    for (const i of [1, 2, 0]) {
+      const previous = trail;
+      trail = discover(trail, place.id, i);
+      assert.notEqual(trail, previous);
+      assert.equal(discover(trail, place.id, i), trail);
+      assert.equal(discover(trail, place.id, 99), trail);
+    }
+  }
+  assert.equal(Object.values(trail).flat().length, 15);
+});

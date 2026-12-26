@@ -558,7 +558,8 @@ export default function Home() {
       ) : screen === "dress" ? (
         hydrated ? (
           <DressUpPanel
-            key={selected}
+            reduced={profile.settings.reducedMotion}
+            chime={()=>play("confirm")}
             characterId={selected}
             appearance={profile.appearance}
             unlockedItemIds={profile.unlocks.itemIds}

@@ -2,6 +2,7 @@
 import { useState, useRef, type PointerEvent } from "react";
 import {
   ArrowLeft,
+  Footprints,
   Check,
   Dice5,
   Music2,
@@ -25,6 +26,8 @@ import {
 } from "./lib/game-catalog";
 import { Appearance } from "./lib/player-profile";
 import { resolveAppearance } from "./lib/appearance";
+import RanchWalk from "./ranch-walk";
+import { discover, type Trail } from "./lib/ranch-walk";
 import s from "./dress-up-panel.module.css";
 
 type Look = Appearance[CharacterId];
@@ -32,6 +35,8 @@ type Props = {
   characterId: CharacterId;
   appearance: Appearance;
   unlockedItemIds: readonly string[];
+  reduced: boolean;
+  chime: () => void;
   onChange: (look: Look) => void;
   onDone: () => void;
   onBack: () => void;
@@ -92,7 +97,32 @@ function Stars() {
     </div>
   );
 }
-export default function DressUpPanel({
+export default function DressUpPanel(props: Props) {
+  const [trail, setTrail] = useState<Trail>({});
+  const [scene, setScene] = useState(0);
+  return (
+    <Studio
+      key={props.characterId}
+      {...props}
+      trail={trail}
+      scene={scene}
+      setScene={setScene}
+      reset={() => setTrail({})}
+      found={(index) =>
+        setTrail((old) => discover(old, ranchScenarios[scene].id, index))
+      }
+    />
+  );
+}
+
+function Studio({
+  trail,
+  scene,
+  setScene,
+  found,
+  reset,
+  reduced,
+  chime,
   characterId: id,
   appearance,
   unlockedItemIds,
@@ -100,7 +130,13 @@ export default function DressUpPanel({
   onBack,
   onDone,
   onChooseCharacter,
-}: Props) {
+}: Props & {
+  trail: Trail;
+  scene: number;
+  setScene: (i: number) => void;
+  found: (index: number) => void;
+  reset: () => void;
+}) {
   const items = unlockedItemIds
     .map(getWearable)
     .filter((i): i is Item => !!i && i.target === id && inStudio(i));
@@ -111,7 +147,7 @@ export default function DressUpPanel({
   const [history, setHistory] = useState<Look[]>([]);
   const [round, setRound] = useState<Item[]>([]);
   const [party, show] = useState(false);
-  const [scene, setScene] = useState(0);
+  const [exploring, explore] = useState(false);
   const [pop, bounce] = useState(0);
   const [page, turn] = useState(0);
   const [ghost, move] = useState<{ item: Item; x: number; y: number } | null>(
@@ -193,6 +229,38 @@ export default function DressUpPanel({
     )
       equip(i);
   }
+  if (exploring) {
+    const dyeLayer =
+      worn.find((item) => item.slot === "outfit" || item.slot === "body") ??
+      worn[0];
+    const hue = dyeLayer?.hue ?? (dyeLayer?.id.includes("conjunto") ? 190 : 0);
+    return (
+      <RanchWalk
+        hue={hue}
+        key={scene}
+        id={id}
+        scene={scene}
+        trail={trail}
+        reduced={reduced}
+        chime={chime}
+        renderFriend={(friend) => <Doll appearance={appearance} id={friend} />}
+        dress={() => {
+          explore(false);
+          show(false);
+        }}
+        party={() => {
+          explore(false);
+          show(true);
+        }}
+        go={setScene}
+        found={found}
+        reset={() => {
+          reset();
+          setScene(0);
+        }}
+      />
+    );
+  }
   const backdrop = ranchScenarios[scene];
   return (
     <section
@@ -250,6 +318,10 @@ export default function DressUpPanel({
             <button onClick={() => show(false)}>
               <ArrowLeft /> Vestir
             </button>
+            <button onClick={() => explore(true)}>
+              <Footprints />
+              Explorar
+            </button>
             <button onClick={() => bounce((n) => n + 1)}>
               <Music2 /> Bailar
             </button>
@@ -293,6 +365,17 @@ export default function DressUpPanel({
               </button>
               <button className={s.random} onClick={surprise}>
                 <Dice5 /> Sorpresa
+              </button>
+              <button
+                className={s.explore}
+                onClick={() => {
+                  chime();
+                  explore(true);
+                }}
+                aria-label="Explorar"
+              >
+                <Footprints />
+                Explorar
               </button>
               <button
                 aria-label="Volver al estilo inicial"

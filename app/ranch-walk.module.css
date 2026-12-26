@@ -1,0 +1,490 @@
+.world {
+  height: 100vh;
+  height: 100dvh;
+  background: #ffd28c center/cover;
+  display: flex;
+  flex-direction: column;
+  font:
+    700 clamp(16px, 2vw, 24px) var(--font-fredoka),
+    sans-serif;
+  color: #582919;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --wood: #753b23;
+  --cream: #fff2ce;
+  --teal: #09776e;
+}
+.world img,
+.world svg {
+  pointer-events: none;
+}
+.world button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--cream);
+  border: 3px solid var(--wood);
+  border-radius: 28px;
+  box-shadow:
+    0 4px var(--wood),
+    inset 0 3px #fff9;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 5px 15px;
+  touch-action: manipulation;
+}
+.world button:focus-visible {
+  outline: 4px solid #25cbee;
+  outline-offset: 3px;
+}
+.world header,
+.world footer,
+.world nav,
+.mission,
+.mission div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 16px);
+}
+.world header,
+.world footer {
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(#60321780, transparent);
+  padding: 14px 2vw;
+  justify-content: space-between;
+}
+.world header h1 {
+  font-size: clamp(20px, 3.6vw, 44px);
+  color: #fff8d9;
+  text-shadow:
+    0 3px #76371c,
+    0 0 9px #672d0e;
+  text-align: center;
+  line-height: 1.05;
+  margin: 0;
+}
+.world header button:last-child,
+.world .next {
+  background: var(--teal);
+  color: white;
+  box-shadow:
+    0 4px #06483c,
+    inset 0 3px #fff5;
+  border-color: #06483c;
+}
+.world footer {
+  justify-content: center;
+  gap: 2vw;
+  background: linear-gradient(transparent, #632b14b3);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.world footer button {
+  padding: 0;
+  position: relative;
+}
+.world nav button {
+  width: clamp(46px, 11vw, 112px);
+  height: clamp(46px, 7.8vh, 77px);
+  border-radius: 15px;
+}
+.world nav img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.world nav button[aria-pressed="true"] {
+  border-color: #fff7ba;
+  box-shadow:
+    0 0 0 4px #f8b217,
+    0 6px #693512;
+  transform: translateY(-5px);
+}
+.world nav svg,
+.spot b {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  border: 2px solid white;
+  background: var(--teal);
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+}
+.ground {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+.ground .floor,
+.ground .spot {
+  position: absolute;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  transform: none !important;
+}
+.ground .floor {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.mission {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  background: #fff4d6f5;
+  border: 3px solid var(--wood);
+  box-shadow: 0 4px #7e371ec9;
+  padding: 8px 18px;
+  border-radius: 36px;
+  white-space: nowrap;
+  z-index: 4;
+}
+.mission div {
+  gap: 2px;
+}
+.mission .next {
+  padding: 3px 10px;
+  min-height: 44px;
+}
+.actor,
+.spot,
+.print {
+  position: absolute;
+  translate: -50% -91%;
+  pointer-events: none;
+}
+.actor {
+  width: min(46cqh, 42cqw);
+  aspect-ratio: 1;
+  left: 34%;
+  top: 81%;
+  scale: var(--size, 0.95);
+  transform-origin: 50% 91%;
+  z-index: 2;
+}
+.actor:before,
+.spot:before {
+  content: "";
+  position: absolute;
+  bottom: 5%;
+  left: 22%;
+  width: 56%;
+  height: 9%;
+  border-radius: 50%;
+  background: #61290066;
+  filter: blur(3px);
+}
+.step {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 88%;
+  scale: var(--face, 1) 1;
+}
+.actor[data-moving="true"] .step {
+  animation: trot 0.32s linear infinite;
+}
+.print {
+  color: #fff7b0;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 3px #a44a14);
+}
+.ground .spot {
+  width: clamp(64px, min(25cqh, 22cqw), 205px);
+  aspect-ratio: 1;
+  pointer-events: auto;
+  z-index: 1;
+  border-radius: 25%;
+}
+.prop {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 4px 2px #5c260e45);
+}
+.prop img,
+.buddy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.spot b {
+  display: grid;
+  place-items: center;
+  top: -15%;
+  right: 1%;
+  border: 3px solid white;
+  box-shadow: 0 3px 6px #613b2566;
+}
+.spot[data-done="false"] b {
+  background: #fff3c3;
+  color: #ad5505;
+  animation: hint 1.3s ease-in-out alternate infinite;
+}
+.spot[data-done="true"] b {
+  scale: 0.85;
+}
+.wheel {
+  position: absolute;
+  left: 8%;
+  top: -9%;
+  width: 84%;
+  height: 84%;
+  filter: drop-shadow(0 2px 1px #73351c);
+}
+.stem {
+  position: absolute;
+  bottom: 8%;
+  width: 6%;
+  left: 47%;
+  height: 60%;
+  background: linear-gradient(90deg, #79341a, #ffe090, #943518);
+  border-radius: 20px;
+}
+.spot:nth-of-type(3) .wheel {
+  filter: hue-rotate(110deg);
+}
+.spot:nth-of-type(4) .wheel {
+  filter: hue-rotate(210deg);
+}
+.spot[data-done="true"] .wheel {
+  animation: spin 2s linear infinite;
+}
+.water,
+.butterfly {
+  position: absolute;
+  top: 4%;
+  width: 36%;
+  height: 36%;
+  left: 32%;
+  color: white;
+  filter: drop-shadow(0 2px 1px #52362888);
+  font-size: clamp(24px, 5vw, 64px);
+}
+.butterfly {
+  top: -39%;
+  animation: flutter 2s ease-in-out infinite alternate;
+}
+.flower {
+  transform-origin: center 90%;
+  transition: transform 0.55s;
+}
+.spot[data-done="false"] .flower {
+  transform: scale(0.56);
+}
+.fruit {
+  position: absolute;
+  inset: 12% 15% 6%;
+  animation: hint 1.8s ease-in-out infinite alternate;
+}
+.fruit svg {
+  width: 100%;
+  height: 100%;
+}
+.buddy {
+  transform-origin: 50% 92%;
+  scale: 1.36;
+}
+.spot[data-done="false"] .buddy {
+  scale: 0.95;
+  animation: peek 2s infinite alternate;
+}
+.prop .hide {
+  top: 24%;
+  height: 77%;
+}
+.spot[data-done="false"] .light {
+  filter: brightness(0.68) saturate(0.4);
+}
+.spot[data-done="true"] .light {
+  filter: drop-shadow(0 0 9px #ffef65) drop-shadow(0 0 25px #ffb701)
+    brightness(1.3);
+}
+.spot[data-done="true"] .prop {
+  animation: hello 0.55s ease-out;
+}
+.burst {
+  position: absolute;
+  top: -40%;
+  font-size: 70px;
+  color: #fff3a3;
+  animation: yay 0.8s both;
+  pointer-events: none;
+}
+.burst svg {
+  width: 54px;
+  height: 54px;
+  color: white;
+}
+.shower {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+.shower span {
+  position: absolute;
+  top: -60px;
+  font-size: 40px;
+  color: #ffdb52;
+  text-shadow: 0 2px #f6862a;
+  animation: rain 1.7s ease-in both;
+}
+.shower span:nth-child(even) {
+  color: white;
+}
+@keyframes trot {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-4%);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes hint {
+  to {
+    transform: translateY(-15%) rotate(7deg);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flutter {
+  from {
+    transform: translate(-65%, 8%) rotate(-20deg);
+  }
+  to {
+    transform: translate(65%, -36%) rotate(20deg);
+  }
+}
+@keyframes peek {
+  to {
+    transform: translateY(-13%) rotate(7deg);
+  }
+}
+@keyframes hello {
+  50% {
+    transform: translateY(-20%) scale(1.08);
+  }
+}
+@keyframes yay {
+  to {
+    transform: translateY(-100%) scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes rain {
+  to {
+    transform: translateY(110cqh) rotate(300deg);
+  }
+}
+@media (max-width: 580px), (max-height: 480px) {
+  .world header {
+    padding: 6px 8px 9px;
+  }
+  .world header button {
+    padding: 4px 8px;
+  }
+  .world header button span {
+    display: none;
+  }
+  .world footer {
+    padding: 8px 1vw 12px;
+    gap: 5px;
+  }
+  .world nav {
+    gap: 5px;
+  }
+  .world nav button {
+    width: clamp(44px, 12vw, 70px);
+  }
+  .world footer button {
+    min-width: 44px;
+    border-width: 2px;
+  }
+  .mission {
+    font-size: 14px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .mission svg {
+    width: 17px;
+  }
+  .mission .next {
+    padding: 1px 6px;
+  }
+  .spot b {
+    scale: 0.8;
+  }
+}
+@media (max-width: 350px) {
+  .world footer > button:first-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .burst,
+  .shower {
+    display: none;
+  }
+}
+:global(.reduce-motion) .world * {
+  animation: none !important;
+  transition: none !important;
+}
+:global(.reduce-motion) .burst,
+:global(.reduce-motion) .shower {
+  display: none;
+}
+.pet {
+  width: 24%;
+  position: absolute;
+  left: 69%;
+  top: 8%;
+  filter: drop-shadow(0 2px 2px #71331688);
+  animation: flutter 2.3s ease-in-out infinite alternate;
+}
+.pet svg,
+.butterfly svg {
+  width: 100%;
+  animation: flap 0.4s ease-in-out infinite alternate;
+}
+@keyframes flap {
+  to {
+    transform: scaleX(0.4);
+  }
+}
+.world[data-night="true"] {
+  box-shadow: inset 0 0 18vw #251046aa;
+}
+@media (orientation: portrait) {
+  .spot b {
+    right: 9%;
+    top: -22%;
+  }
+}

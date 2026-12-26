@@ -58,3 +58,10 @@ On each friend start ¡A combinar!, follow all three pictures, check the
 winning state, then switch to free play. Test Sorpresa, Fiesta, Bailar,
 Pasear and returning to the ranch. Check reduced motion and muted sound.
 Repeat on a physical iPad with Safari bars expanded and after rotation.
+
+### Ranch outing
+
+Verify movement and interruption, one tap per find, repeated taps, changing
+clothes mid-outing, switching friends, completing all five places in any order,
+the butterfly, the final dance and replay. Check portrait and landscape,
+reduced motion, disabled SFX, and keyboard arrows with Caminar focused.

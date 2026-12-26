@@ -74,3 +74,15 @@ Fiesta brings all four friends together. Pasear cycles through five scenes
 without changing ranch decor. Looks autosave on this browser, scenes and
 challenges are temporary. Clothing dyes reuse the original transparent layer
 with a hue rotation. Unfitted legacy IDs remain readable in backups.
+
+### Explorar
+
+From the studio or dance party, tap Explorar and tap the ground to walk.
+A second tap redirects the character. Touch any starred object to approach
+and play. The patio has pinwheels, the garden has flowers, the orchard has
+oranges, the corral has friends and the terrace has lanterns. Find all three
+flowers for a butterfly companion that inherits the clothing dye. Visit any
+area with the picture strip. Clothes and friends can change during an outing.
+Fifteen discoveries lead to the dance party and a replay button. No deadline,
+penalty or purchase. Discovery progress belongs to the current studio visit.
+The existing local profile continues to save outfits independently.

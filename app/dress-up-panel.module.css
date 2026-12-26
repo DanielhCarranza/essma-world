@@ -522,3 +522,25 @@
 :global(.reduce-motion) .stars {
   display: none;
 }
+.panel .explore {
+  background: #08786d;
+  color: white;
+  --edge: #094b42;
+}
+@media (max-width: 1090px) and (orientation: landscape) {
+  .stage button.random {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 550px) {
+  .party footer button {
+    flex-direction: column;
+    gap: 0;
+  }
+  .stage footer button.explore {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 0;
+  }
+}
